@@ -1,0 +1,65 @@
+    
+        body {
+            background: #f5f7fb;
+        }
+
+        .navbar {
+            background: #172554;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .navbar .nav-link {
+            color: white;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #172554, #2563eb);
+            color: white;
+            padding: 90px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 45px;
+            font-weight: bold;
+        }
+
+        .course-card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .course-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 8px 20px #cccccc;
+        }
+
+        .course-card img {
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .price {
+            color: #2563eb;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #172554;
+        }
+
+        footer {
+            background: #172554;
+            color: white;
+            padding: 25px;
+        }
+    
