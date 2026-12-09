@@ -1,0 +1,243 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Online Course Booking</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="{% static 'css/mycss.css' %}" rel="stylesheet">
+</head>
+
+<body>
+
+{% block menu %}
+
+<!-- Navigation Menu -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow sticky-top">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold fs-3" href="/">
+            Online<span class="text-warning">Course Booking</span>
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#menu">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="menu">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">Home</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Courses</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/about/">About Us</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/contact/">Contact</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'register' %}">Register</a>
+                </li>
+
+                <li class="nav-item mt-2 mt-lg-0">
+                    <a class="btn btn-warning ms-lg-3 px-4"
+                       href="{% url 'login' %}">
+                        Login
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- heading Section -->
+<section class="bg-primary text-white py-5">
+
+    <div class="container">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-6">
+
+                <span class="badge bg-warning text-dark mb-3 p-2">
+                    Welcome to LearnHub
+                </span>
+
+                <h1 class="display-5 fw-bold">
+                    Learn New Skills.
+                    <span class="text-warning">
+                        Build Your Future!
+                    </span>
+                </h1>
+
+                <p class="lead mt-3">
+                Welcome to LearnHub, your smart learning
+                companion! Explore a wide range of professional
+                courses, book your favourite courses online,
+                learn from experienced trainers and develop
+                industry-ready skills.
+                </p>
+
+                <a href="/courses/"
+                   class="btn btn-warning btn-lg mt-3">
+                    Explore Courses
+                </a>
+
+                <a href="/register/"
+                   class="btn btn-outline-light btn-lg mt-3 ms-2">
+                    Join Now
+                </a>
+
+            </div>
+
+           <div class="col-lg-6">
+
+    <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3"
+         class="img-fluid rounded-4 shadow"
+         alt="Online Course Booking and E-Learning">
+
+    </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block content %}
+<!-- Why Choose Us -->
+<section class="container py-5">
+
+    <div class="text-center mb-5">
+
+        <h6 class="text-primary fw-bold">
+            WHY CHOOSE US
+        </h6>
+
+        <h2 class="fw-bold">
+            Why Learn With LearnHub?
+        </h2>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm text-center p-4 h-100">
+
+                <h1>👨‍🏫</h1>
+
+                <h5 class="fw-bold mt-3">
+                    Expert Trainers
+                </h5>
+
+                <p class="text-muted">
+                    Learn from experienced and professional trainers.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm text-center p-4 h-100">
+
+                <h1>📚</h1>
+
+                <h5 class="fw-bold mt-3">
+                    Practical Learning
+                </h5>
+
+                <p class="text-muted">
+                    Gain practical knowledge through real-world projects.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm text-center p-4 h-100">
+
+                <h1>🏆</h1>
+
+                <h5 class="fw-bold mt-3">
+                    Certification
+                </h5>
+
+                <p class="text-muted">
+                    Get certificates after successful course completion.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block footer %}
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4">
+
+    <div class="container">
+
+    
+
+        <hr class="border-secondary">
+
+        <p class="text-center text-secondary mb-0">
+            © 2026 Online Course Booking. All Rights Reserved.
+        </p>
+
+    </div>
+
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>
+
+{% endblock %}
