@@ -1,13 +1,16 @@
 from django.contrib import messages
-from django.contrib.auth import authenticate, get_user_model, login
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
+from django.core.files.storage import FileSystemStorage
 
-from .models import CourseUserProfile
+
+from .models import CourseUserProfile, mstcourse
 
 def home(request):
     return render(request,"masterpage.html")
@@ -21,7 +24,7 @@ def register(request):
         password = request.POST.get("password", "")
         role = request.POST.get("role", CourseUserProfile.Role.STUDENT).strip()
 
-        if role not in (CourseUserProfile.Role.STUDENT, CourseUserProfile.Role.INSTRUCTOR):
+        if role not in (CourseUserProfile.Role.STUDENT, CourseUserProfile.Role.ADMIN):
             messages.error(request, "Please choose a valid registration role.")
         elif not all((name, email, mobile, password)):
             messages.error(request, "Please complete all registration fields.")
@@ -69,14 +72,83 @@ def user_login(request):
         user = authenticate(request, username=email, password=password)
         if user is not None:
             login(request, user)
+            if CourseUserProfile.objects.filter(
+                user=user,
+                role=CourseUserProfile.Role.ADMIN,
+            ).exists():
+                return redirect("admin_home")
             return redirect("/")
         messages.error(request, "Invalid email or password.")
 
     return render(request, "login.html")
-            
+
+
+@login_required(login_url="login")
+def admin_home(request):
+    if not CourseUserProfile.objects.filter(
+        user=request.user,
+        role=CourseUserProfile.Role.ADMIN,
+    ).exists():
+        raise PermissionDenied
+
+    return render(
+        request,
+        "adminhome.html",
+        {
+            "student_count": CourseUserProfile.objects.filter(
+                role=CourseUserProfile.Role.STUDENT
+            ).count(),
+            "admin_count": CourseUserProfile.objects.filter(
+                role=CourseUserProfile.Role.ADMIN
+            ).count(),
+            "total_count": CourseUserProfile.objects.count(),
+        },
+    )
+
+def adminhome(request):
+    #for fetch session data
+    role = request.session.get('role')
+    return render(request,"adminhome.html", {"role": role})
+
+@require_http_methods(["GET", "POST"])
+def logout1(request):
+    logout(request)
+    return redirect("home")
+
+
+@login_required(login_url="login")
+@require_http_methods(["GET", "POST"])
+def course(request):
+    if not CourseUserProfile.objects.filter(
+        user=request.user,
+        role=CourseUserProfile.Role.ADMIN,
+    ).exists():
+        raise PermissionDenied
+
+    if request.method == "POST":
+        new_course = mstcourse(
+            course_name=request.POST.get("course_name", "").strip(),
+            duration=request.POST.get("duration", "").strip(),
+            fees=request.POST.get("course_fee", "").strip(),
+            courseimage=request.FILES.get("course_image"),
+            course_description=request.POST.get("course_description", "").strip(),
+        )
+        try:
+            new_course.full_clean()
+        except ValidationError as error:
+            for field_errors in error.message_dict.values():
+                for message in field_errors:
+                    messages.error(request, message)
+        else:
+            new_course.save()
+            messages.success(request, "Course added successfully.")
+            return redirect("course")
+
+    return render(request, "course.html")
 
 
 def about(request):
+
     return render(request,"about.html")
 
 

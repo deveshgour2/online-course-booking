@@ -1,0 +1,125 @@
+{% extends 'masterpage.html' %}
+{% load static %}
+
+{% block menu %}
+
+<!-- Navigation Menu -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow sticky-top">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold fs-3" href="/">
+            Online<span class="text-warning">Course Booking</span>
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#menu">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="menu">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                <li class="nav-item">
+                    <a class="nav-link active" href="/adminhome">Home</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Student list</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'course' %}">Add Course</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Add Batch</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#">update profile</a>
+                </li>
+
+                <li class="nav-item mt-2 mt-lg-0">
+                    <a class="btn btn-warning ms-lg-3 px-4"
+                       href="{% url 'login' %}">
+                        Log out
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- heading Section -->
+<section class="bg-primary text-white py-5">
+
+    <div class="container">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-6">
+
+                <span class="badge bg-warning text-dark mb-3 p-2">
+                    Welcome to LearnHub
+                </span>
+
+                <h1 class="display-5 fw-bold">
+                    Learn New Skills.
+                    <span class="text-warning">
+                        Build Your Future!
+                    </span>
+                </h1>
+
+                <p class="lead mt-3">
+                Welcome to LearnHub, your smart learning
+                companion! Explore a wide range of professional
+                courses, book your favourite courses online,
+                learn from experienced trainers and develop
+                industry-ready skills.
+                </p>
+
+                <a href="/courses/"
+                   class="btn btn-warning btn-lg mt-3">
+                    Explore Courses
+                </a>
+
+                <a href="/register/"
+                   class="btn btn-outline-light btn-lg mt-3 ms-2">
+                    Join Now
+                </a>
+
+            </div>
+
+           <div class="col-lg-6">
+
+    <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3"
+         class="img-fluid rounded-4 shadow"
+         alt="Online Course Booking and E-Learning">
+
+    </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <h1 class="section-title mb-4">Admin Home</h1>
+    <p class="text-muted">Welcome {{ role }}!</p>
+</section>
+{% endblock %}
