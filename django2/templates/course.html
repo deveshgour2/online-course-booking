@@ -3,7 +3,7 @@
 {% block menu %}
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow sticky-top">
     <div class="container">
-        <a class="navbar-brand fw-bold fs-3" href="/adminhome/">
+        <a class="navbar-brand fw-bold fs-3" href="{% url 'admin_home' %}">
             Online<span class="text-warning">Course Booking</span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
@@ -13,19 +13,19 @@
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav ms-auto align-items-lg-center">
                 <li class="nav-item">
-                    <a class="nav-link" href="/adminhome/">Home</a>
+                    <a class="nav-link" href="{% url 'admin_home' %}">Home</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Student list</a>
+                    <a class="nav-link" href="{% url 'student_list' %}">Student list</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link active" href="{% url 'course' %}">Add Course</a>
+                    <a class="nav-link" href="{% url 'admin_course_list' %}">Course list</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Add Batch</a>
+                    <a class="nav-link active" aria-current="page" href="{% url 'course' %}">Add Course</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Update Profile</a>
+                    <a class="nav-link" href="{% url 'add_batch' %}">Add Batch</a>
                 </li>
                 <li class="nav-item mt-2 mt-lg-0">
                     <a class="btn btn-warning ms-lg-3 px-4" href="{% url 'logout' %}">Log out</a>

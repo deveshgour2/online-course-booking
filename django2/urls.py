@@ -21,15 +21,19 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('admin/courses/', views.admin_courselist, name='admin_course_list'),
     path('admin/', admin.site.urls),
-    path('', views.home),
+    path('', views.home, name='home'),
     path('register/', views.register, name='register'),
     path('login/', views.user_login, name='login'),
     path('adminhome/', views.admin_home, name='admin_home'),
-    path('about/', views.about),
-    path('contact/', views.contact),
+    path('about/', views.about, name='about'),
+    path('contact/', views.contact, name='contact'),
     path('logout/', views.logout1, name='logout'),
     path('course/', views.course, name='course'),
+    path('addbatch/', views.add_batch, name='add_batch'),
+    path('courses/', views.courselist, name='course_list'),
+    path('studentlist/', views.studentlist, name='student_list')
 ]
 
 if settings.DEBUG:

@@ -7,10 +7,23 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import CourseUserProfile, mstcourse
+from .models import CourseUserProfile, batch, mstcourse
 
 
 class AccountViewTests(TestCase):
+    def test_public_pages_render(self):
+        for route_name in (
+            "home",
+            "register",
+            "login",
+            "about",
+            "contact",
+            "course_list",
+        ):
+            with self.subTest(page=route_name):
+                response = self.client.get(reverse(route_name))
+                self.assertEqual(response.status_code, 200)
+
     def test_registration_defaults_to_student_role(self):
         response = self.client.post(
             "/register/",
@@ -134,6 +147,60 @@ class AccountViewTests(TestCase):
 
         self.assertEqual(response.status_code, 403)
 
+    def test_admin_can_view_student_list(self):
+        admin = get_user_model().objects.create_user(
+            username="list-admin@example.com",
+            email="list-admin@example.com",
+            password="CoursedbTest!2026",
+        )
+        CourseUserProfile.objects.create(
+            user=admin,
+            name="List Admin",
+            email="list-admin@example.com",
+            mobile="1111111111",
+            role=CourseUserProfile.Role.ADMIN,
+        )
+        student = get_user_model().objects.create_user(
+            username="listed-student@example.com",
+            email="listed-student@example.com",
+            password="CoursedbTest!2026",
+        )
+        CourseUserProfile.objects.create(
+            user=student,
+            name="Listed Student",
+            email="listed-student@example.com",
+            mobile="2222222222",
+            role=CourseUserProfile.Role.STUDENT,
+        )
+        self.client.force_login(admin)
+
+        response = self.client.get(reverse("student_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Listed Student")
+        self.assertContains(response, "listed-student@example.com")
+        self.assertContains(response, "2222222222")
+        self.assertNotContains(response, "List Admin")
+
+    def test_student_list_rejects_non_admin_users(self):
+        student = get_user_model().objects.create_user(
+            username="list-student@example.com",
+            email="list-student@example.com",
+            password="CoursedbTest!2026",
+        )
+        CourseUserProfile.objects.create(
+            user=student,
+            name="List Student",
+            email="list-student@example.com",
+            mobile="1234567890",
+            role=CourseUserProfile.Role.STUDENT,
+        )
+        self.client.force_login(student)
+
+        response = self.client.get(reverse("student_list"))
+
+        self.assertEqual(response.status_code, 403)
+
 
 class CourseManagementViewTests(TestCase):
     def setUp(self):
@@ -183,10 +250,97 @@ class CourseManagementViewTests(TestCase):
         self.assertEqual(str(course.fees), "99.50")
         self.assertTrue(course.courseimage.storage.exists(course.courseimage.name))
 
+    def test_admin_can_add_batch_for_course(self):
+        course = mstcourse.objects.create(
+            course_name="Python Basics",
+            duration="8 weeks",
+            fees="99.50",
+            courseimage="",
+            course_description="Learn the fundamentals of Python.",
+        )
+        page_response = self.client.get(reverse("add_batch"))
+        self.assertEqual(page_response.status_code, 200)
+        self.assertContains(page_response, "Python Basics")
+        self.assertContains(page_response, 'name="batchtitle"')
+
+        response = self.client.post(
+            reverse("add_batch"),
+            {
+                "courseid": course.courseid,
+                "batchtitle": "January Cohort",
+                "startdate": "2027-01-15",
+                "batchtime": "10:00 AM",
+                "status": "Upcoming",
+            },
+        )
+
+        self.assertRedirects(response, reverse("add_batch"))
+        saved_batch = batch.objects.get(batchtitle="January Cohort")
+        self.assertEqual(saved_batch.courseid, course)
+        self.assertEqual(saved_batch.status, "Upcoming")
+
+    def test_batch_page_rejects_non_admin_users(self):
+        student = get_user_model().objects.create_user(
+            username="batch-student@example.com",
+            email="batch-student@example.com",
+            password="CoursedbTest!2026",
+        )
+        CourseUserProfile.objects.create(
+            user=student,
+            name="Batch Student",
+            email="batch-student@example.com",
+            mobile="1234567890",
+            role=CourseUserProfile.Role.STUDENT,
+        )
+        self.client.force_login(student)
+
+        response = self.client.get(reverse("add_batch"))
+
+        self.assertEqual(response.status_code, 403)
+
     def test_admin_home_add_course_link_uses_course_route(self):
         response = self.client.get(reverse("admin_home"))
 
         self.assertContains(response, f'href="{reverse("course")}"')
+        self.assertContains(response, f'href="{reverse("admin_course_list")}"')
+        self.assertContains(response, f'href="{reverse("add_batch")}"')
+
+    def test_admin_can_view_courses_in_table(self):
+        mstcourse.objects.create(
+            course_name="Python Basics",
+            duration="8 weeks",
+            fees="99.50",
+            courseimage="",
+            course_description="Learn the fundamentals of Python.",
+        )
+
+        response = self.client.get(reverse("admin_course_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Python Basics")
+        self.assertContains(response, "8 weeks")
+        self.assertContains(response, "99.50")
+        self.assertContains(response, "Learn the fundamentals of Python.")
+        self.assertContains(response, "No image")
+
+    def test_admin_course_list_rejects_non_admin_users(self):
+        student = get_user_model().objects.create_user(
+            username="catalog-student@example.com",
+            email="catalog-student@example.com",
+            password="CoursedbTest!2026",
+        )
+        CourseUserProfile.objects.create(
+            user=student,
+            name="Catalog Student",
+            email="catalog-student@example.com",
+            mobile="1234567890",
+            role=CourseUserProfile.Role.STUDENT,
+        )
+        self.client.force_login(student)
+
+        response = self.client.get(reverse("admin_course_list"))
+
+        self.assertEqual(response.status_code, 403)
 
     def test_course_page_rejects_non_admin_users(self):
         student = get_user_model().objects.create_user(
@@ -221,3 +375,29 @@ class CourseManagementViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(mstcourse.objects.filter(course_name="Invalid Course").exists())
+
+
+class CourseCatalogViewTests(TestCase):
+    def test_course_list_shows_course_details(self):
+        mstcourse.objects.create(
+            course_name="Python Basics",
+            duration="8 weeks",
+            fees="99.50",
+            courseimage="",
+            course_description="Learn the fundamentals of Python.",
+        )
+
+        response = self.client.get(reverse("course_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Python Basics")
+        self.assertContains(response, "Learn the fundamentals of Python.")
+        self.assertContains(response, "8 weeks")
+        self.assertContains(response, "99.50")
+        self.assertContains(response, "Course image unavailable")
+
+    def test_course_list_shows_empty_state(self):
+        response = self.client.get(reverse("course_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No courses available yet")

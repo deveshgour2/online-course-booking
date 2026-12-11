@@ -10,7 +10,7 @@ from django.views.decorators.http import require_http_methods
 from django.core.files.storage import FileSystemStorage
 
 
-from .models import CourseUserProfile, mstcourse
+from .models import CourseUserProfile, batch, mstcourse
 
 def home(request):
     return render(request,"masterpage.html")
@@ -147,6 +147,38 @@ def course(request):
     return render(request, "course.html")
 
 
+@login_required(login_url="login")
+@require_http_methods(["GET", "POST"])
+def add_batch(request):
+    if not CourseUserProfile.objects.filter(
+        user=request.user,
+        role=CourseUserProfile.Role.ADMIN,
+    ).exists():
+        raise PermissionDenied
+
+    courses = mstcourse.objects.order_by("course_name")
+    if request.method == "POST":
+        new_batch = batch(
+            courseid_id=request.POST.get("courseid", "").strip(),
+            batchtitle=request.POST.get("batchtitle", "").strip(),
+            startdate=request.POST.get("startdate", "").strip(),
+            batchtime=request.POST.get("batchtime", "").strip(),
+            status=request.POST.get("status", "").strip(),
+        )
+        try:
+            new_batch.full_clean()
+        except ValidationError as error:
+            for field_errors in error.message_dict.values():
+                for message in field_errors:
+                    messages.error(request, message)
+        else:
+            new_batch.save()
+            messages.success(request, "Batch added successfully.")
+            return redirect("add_batch")
+
+    return render(request, "addbatch.html", {"courses": courses})
+
+
 def about(request):
 
     return render(request,"about.html")
@@ -154,3 +186,38 @@ def about(request):
 
 def contact(request):
     return render(request,"contact.html")
+
+
+@login_required(login_url="login")
+def studentlist(request):
+    if not CourseUserProfile.objects.filter(
+        user=request.user,
+        role=CourseUserProfile.Role.ADMIN,
+    ).exists():
+        raise PermissionDenied
+
+    result = CourseUserProfile.objects.filter(
+        role=CourseUserProfile.Role.STUDENT
+    ).order_by("id")
+    return render(
+        request,
+        "studentlist.html",
+        {"result": result, "role": CourseUserProfile.Role.ADMIN.label},
+    )
+
+
+def courselist(request):
+    courses = mstcourse.objects.order_by("course_name")
+    return render(request, "courselist.html", {"courses": courses})
+
+
+@login_required(login_url="login")
+def admin_courselist(request):
+    if not CourseUserProfile.objects.filter(
+        user=request.user,
+        role=CourseUserProfile.Role.ADMIN,
+    ).exists():
+        raise PermissionDenied
+
+    courses = mstcourse.objects.order_by("courseid")
+    return render(request, "admincourselist.html", {"courses": courses})

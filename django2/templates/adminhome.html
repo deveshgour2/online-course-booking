@@ -8,7 +8,7 @@
 
     <div class="container">
 
-        <a class="navbar-brand fw-bold fs-3" href="/">
+        <a class="navbar-brand fw-bold fs-3" href="{% url 'admin_home' %}">
             Online<span class="text-warning">Course Booking</span>
         </a>
 
@@ -26,11 +26,15 @@
             <ul class="navbar-nav ms-auto align-items-lg-center">
 
                 <li class="nav-item">
-                    <a class="nav-link active" href="/adminhome">Home</a>
+                    <a class="nav-link active" aria-current="page" href="{% url 'admin_home' %}">Home</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Student list</a>
+                    <a class="nav-link" href="{% url 'student_list' %}">Student list</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'admin_course_list' %}">Course list</a>
                 </li>
 
                 <li class="nav-item">
@@ -38,16 +42,12 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Add Batch</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="#">update profile</a>
+                    <a class="nav-link" href="{% url 'add_batch' %}">Add Batch</a>
                 </li>
 
                 <li class="nav-item mt-2 mt-lg-0">
                     <a class="btn btn-warning ms-lg-3 px-4"
-                       href="{% url 'login' %}">
+                       href="{% url 'logout' %}">
                         Log out
                     </a>
                 </li>
@@ -89,12 +89,12 @@
                 industry-ready skills.
                 </p>
 
-                <a href="/courses/"
+                <a href="{% url 'course_list' %}"
                    class="btn btn-warning btn-lg mt-3">
                     Explore Courses
                 </a>
 
-                <a href="/register/"
+                <a href="{% url 'register' %}"
                    class="btn btn-outline-light btn-lg mt-3 ms-2">
                     Join Now
                 </a>

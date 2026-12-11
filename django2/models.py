@@ -41,3 +41,12 @@ class mstcourse(models.Model):
 
     def __str__(self):
         return self.course_name
+
+
+class batch(models.Model):
+    batchno = models.AutoField(primary_key=True)
+    courseid = models.ForeignKey(mstcourse, on_delete=models.CASCADE)
+    batchtitle = models.CharField(max_length=100)
+    startdate = models.DateField()
+    batchtime = models.CharField(max_length=50)
+    status = models.CharField(max_length=25)

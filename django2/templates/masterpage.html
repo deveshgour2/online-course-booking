@@ -23,7 +23,7 @@
 
     <div class="container">
 
-        <a class="navbar-brand fw-bold fs-3" href="/">
+        <a class="navbar-brand fw-bold fs-3" href="{% url 'home' %}">
             Online<span class="text-warning">Course Booking</span>
         </a>
 
@@ -41,19 +41,23 @@
             <ul class="navbar-nav ms-auto align-items-lg-center">
 
                 <li class="nav-item">
-                    <a class="nav-link active" href="/">Home</a>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}"
+                       href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Home</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Courses</a>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'course_list' %} active{% endif %}"
+                       href="{% url 'course_list' %}"{% if request.resolver_match.url_name == 'course_list' %} aria-current="page"{% endif %}>Courses</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="/about/">About Us</a>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'about' %} active{% endif %}"
+                       href="{% url 'about' %}"{% if request.resolver_match.url_name == 'about' %} aria-current="page"{% endif %}>About Us</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="/contact/">Contact</a>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'contact' %} active{% endif %}"
+                       href="{% url 'contact' %}"{% if request.resolver_match.url_name == 'contact' %} aria-current="page"{% endif %}>Contact</a>
                 </li>
 
                 <li class="nav-item">
@@ -104,12 +108,12 @@
                 industry-ready skills.
                 </p>
 
-                <a href="/courses/"
+                <a href="{% url 'course_list' %}"
                    class="btn btn-warning btn-lg mt-3">
                     Explore Courses
                 </a>
 
-                <a href="/register/"
+                <a href="{% url 'register' %}"
                    class="btn btn-outline-light btn-lg mt-3 ms-2">
                     Join Now
                 </a>
@@ -237,7 +241,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
 </script>
 
+{% endblock %}
+
 </body>
 </html>
-
-{% endblock %}

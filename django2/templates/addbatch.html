@@ -1,0 +1,103 @@
+{% extends 'masterpage.html' %}
+
+{% block menu %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-3" href="{% url 'admin_home' %}">
+            Online<span class="text-warning">Course Booking</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'admin_home' %}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'student_list' %}">Student list</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'admin_course_list' %}">Course list</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'course' %}">Add Course</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="{% url 'add_batch' %}">Add Batch</a>
+                </li>
+                <li class="nav-item mt-2 mt-lg-0">
+                    <a class="btn btn-warning ms-lg-3 px-4" href="{% url 'logout' %}">Log out</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card border-0 shadow p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <p class="text-primary fw-bold text-uppercase mb-2">Administration</p>
+                    <h1 class="section-title mb-2">Add Batch</h1>
+                    <p class="text-muted mb-0">Schedule a new batch for one of your courses.</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if courses %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="courseid" class="form-label">Course</label>
+                        <select name="courseid" id="courseid" class="form-select" required>
+                            <option value="">Select a course</option>
+                            {% for course in courses %}
+                            <option value="{{ course.courseid }}"
+                                {% if request.POST.courseid == course.courseid|stringformat:"s" %}selected{% endif %}>
+                                {{ course.course_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="batchtitle" class="form-label">Batch title</label>
+                        <input type="text" class="form-control" name="batchtitle" id="batchtitle"
+                               maxlength="100" value="{{ request.POST.batchtitle }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="startdate" class="form-label">Start date</label>
+                        <input type="date" class="form-control" name="startdate" id="startdate"
+                               value="{{ request.POST.startdate }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="batchtime" class="form-label">Batch time</label>
+                        <input type="time" class="form-control" name="batchtime" id="batchtime"
+                               value="{{ request.POST.batchtime }}" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="status" class="form-label">Status</label>
+                        <input type="text" class="form-control" name="status" id="status"
+                               maxlength="25" value="{{ request.POST.status }}" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Batch</button>
+                </form>
+                {% else %}
+                <div class="text-center">
+                    <p class="text-muted">Add a course before scheduling a batch.</p>
+                    <a class="btn btn-primary" href="{% url 'course' %}">Add Course</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
