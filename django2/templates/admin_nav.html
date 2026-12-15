@@ -1,0 +1,42 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-3" href="{% url 'admin_home' %}">
+            Online<span class="text-warning">Course Booking</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'admin_home' %} active{% endif %}"
+                       href="{% url 'admin_home' %}"{% if request.resolver_match.url_name == 'admin_home' %} aria-current="page"{% endif %}>Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'student_list' %} active{% endif %}"
+                       href="{% url 'student_list' %}"{% if request.resolver_match.url_name == 'student_list' %} aria-current="page"{% endif %}>Student list</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'admin_course_list' %} active{% endif %}"
+                       href="{% url 'admin_course_list' %}"{% if request.resolver_match.url_name == 'admin_course_list' %} aria-current="page"{% endif %}>Course list</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'course' %} active{% endif %}"
+                       href="{% url 'course' %}"{% if request.resolver_match.url_name == 'course' %} aria-current="page"{% endif %}>Add course</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'add_batch' %} active{% endif %}"
+                       href="{% url 'add_batch' %}"{% if request.resolver_match.url_name == 'add_batch' %} aria-current="page"{% endif %}>Add batch</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'updateprofile' %} active{% endif %}"
+                       href="{% url 'updateprofile' %}"{% if request.resolver_match.url_name == 'updateprofile' %} aria-current="page"{% endif %}>Profile</a>
+                </li>
+                <li class="nav-item mt-2 mt-lg-0">
+                    <a class="btn btn-warning ms-lg-3 px-4" href="{% url 'logout' %}">Log out</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

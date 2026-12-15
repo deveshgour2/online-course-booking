@@ -19,10 +19,20 @@ class AccountViewTests(TestCase):
             "about",
             "contact",
             "course_list",
+            "admission",
         ):
             with self.subTest(page=route_name):
                 response = self.client.get(reverse(route_name))
                 self.assertEqual(response.status_code, 200)
+
+    def test_public_pages_use_public_navigation(self):
+        response = self.client.get(reverse("register"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{reverse("course_list")}"')
+        self.assertContains(response, f'href="{reverse("about")}"')
+        self.assertNotContains(response, f'href="{reverse("admin_home")}"')
+        self.assertContains(response, "aria-current=\"page\">Register</a>")
 
     def test_registration_defaults_to_student_role(self):
         response = self.client.post(
@@ -43,6 +53,23 @@ class AccountViewTests(TestCase):
         self.assertEqual(profile.mobile, "1234567890")
         self.assertEqual(profile.role, CourseUserProfile.Role.STUDENT)
         self.assertEqual(CourseUserProfile._meta.db_table, "coursedb")
+
+    def test_registration_rejects_invalid_mobile_number(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "name": "Test Student",
+                "email": "invalid-mobile@example.com",
+                "mobile": "not-a-phone",
+                "password": "CoursedbTest!2026",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter a valid phone number")
+        self.assertFalse(
+            get_user_model().objects.filter(email="invalid-mobile@example.com").exists()
+        )
 
     def test_registration_accepts_admin_without_invite_code(self):
         response = self.client.post(
@@ -262,6 +289,7 @@ class CourseManagementViewTests(TestCase):
         self.assertEqual(page_response.status_code, 200)
         self.assertContains(page_response, "Python Basics")
         self.assertContains(page_response, 'name="batchtitle"')
+        self.assertContains(page_response, 'aria-current="page">Add batch</a>')
 
         response = self.client.post(
             reverse("add_batch"),
@@ -376,6 +404,32 @@ class CourseManagementViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(mstcourse.objects.filter(course_name="Invalid Course").exists())
 
+    def test_profile_rejects_invalid_mobile_number(self):
+        user = get_user_model().objects.create_user(
+            username="profile-student@example.com",
+            email="profile-student@example.com",
+            password="CoursedbTest!2026",
+        )
+        profile = CourseUserProfile.objects.create(
+            user=user,
+            name="Profile Student",
+            email=user.email,
+            mobile="1234567890",
+            role=CourseUserProfile.Role.STUDENT,
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("updateprofile"),
+            {"name": "Updated Student", "mobile": "invalid"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter a valid phone number")
+        profile.refresh_from_db()
+        self.assertEqual(profile.name, "Profile Student")
+        self.assertEqual(profile.mobile, "1234567890")
+
 
 class CourseCatalogViewTests(TestCase):
     def test_course_list_shows_course_details(self):
@@ -401,3 +455,61 @@ class CourseCatalogViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No courses available yet")
+
+
+class AdmissionViewTests(TestCase):
+    def setUp(self):
+        self.course = mstcourse.objects.create(
+            course_name="Python Basics",
+            duration="8 weeks",
+            fees="99.50",
+            courseimage="",
+            course_description="Learn the fundamentals of Python.",
+        )
+
+    def get_application(self, **overrides):
+        application = {
+            "full_name": "Test Applicant",
+            "email": "applicant@example.com",
+            "mobile": "1234567890",
+            "date_of_birth": "2000-01-15",
+            "gender": "Other",
+            "course": str(self.course.courseid),
+            "address": "123 Example Street",
+            "education": "High school",
+        }
+        application.update(overrides)
+        return application
+
+    def test_admission_rejects_invalid_date_gender_and_mobile(self):
+        response = self.client.post(
+            reverse("admission"),
+            self.get_application(
+                date_of_birth="2026-02-31",
+                gender="invalid",
+                mobile="not-a-phone",
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Please enter a valid date of birth.")
+        self.assertContains(response, "Please select a valid gender.")
+        self.assertContains(response, "Enter a valid phone number")
+        self.assertNotContains(response, "application has been submitted successfully")
+
+    def test_admission_accepts_valid_application_details(self):
+        response = self.client.post(
+            reverse("admission"),
+            self.get_application(),
+        )
+
+        self.assertRedirects(response, reverse("admission"))
+
+    def test_admission_rejects_nonexistent_course(self):
+        response = self.client.post(
+            reverse("admission"),
+            self.get_application(course="999999"),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Please select a valid course.")

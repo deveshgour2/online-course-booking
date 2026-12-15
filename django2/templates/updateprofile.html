@@ -1,0 +1,90 @@
+{% extends 'masterpage.html' %}
+
+{% block menu %}
+{% include 'public_nav.html' %}
+{% endblock %}
+
+{% block content %}
+<main>
+    <section class="bg-primary text-white py-5">
+        <div class="container">
+            <p class="text-warning fw-bold text-uppercase mb-2">Account settings</p>
+            <h1 class="display-5 fw-bold mb-2">Update Profile</h1>
+            <p class="lead mb-0">Keep your personal and contact information up to date.</p>
+        </div>
+    </section>
+
+    <section class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show"
+                         role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                                 style="width: 64px; height: 64px; font-size: 24px;">
+                                {{ profile.name|default:user.first_name|slice:":1"|upper }}
+                            </div>
+                            <div class="ms-3">
+                                <h2 class="h4 fw-bold mb-1">{{ profile.name|default:user.username }}</h2>
+                                <p class="text-muted mb-0">{{ profile.get_role_display|default:profile.role|title }}</p>
+                            </div>
+                        </div>
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name"
+                                       value="{{ request.POST.name|default:profile.name|default:user.first_name }}"
+                                       minlength="2" maxlength="150" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email"
+                                       value="{{ request.POST.email|default:profile.email|default:user.email }}"
+                                       maxlength="254" readonly>
+                            </div>
+                            <div class="mb-4">
+                                <label for="mobile" class="form-label">Mobile Number <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="mobile" name="mobile"
+                                       value="{{ request.POST.mobile|default:profile.mobile }}"
+                                       minlength="7" maxlength="20" pattern="(?=.*[0-9])[0-9+(). -]{7,20}"
+                                       title="Use 7 to 20 digits or phone punctuation." required>
+                            </div>
+                            <hr class="my-4">
+                            <h3 class="h5 fw-bold mb-3">Change Password</h3>
+                            <p class="text-muted small">Leave these fields blank to keep your current password.</p>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="new_password" class="form-label">New Password</label>
+                                    <input type="password" class="form-control" id="new_password"
+                                           name="new_password" autocomplete="new-password">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="confirm_password" class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-control" id="confirm_password"
+                                           name="confirm_password" autocomplete="new-password">
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-3">
+                                <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+                                <a href="{% url 'home' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

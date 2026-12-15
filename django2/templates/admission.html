@@ -1,0 +1,102 @@
+{% extends 'masterpage.html' %}
+
+{% block menu %}
+{% include 'public_nav.html' %}
+{% endblock %}
+
+{% block content %}
+<main>
+    <section class="bg-primary text-white py-5">
+        <div class="container">
+            <p class="text-warning fw-bold text-uppercase mb-2">Application form</p>
+            <h1 class="display-5 fw-bold mb-2">Course Admission</h1>
+            <p class="lead mb-0">Complete the form below to apply for a course.</p>
+        </div>
+    </section>
+
+    <section class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show"
+                         role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <form method="post">
+                            {% csrf_token %}
+                            <h2 class="h4 fw-bold mb-4">Personal Information</h2>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="full_name" name="full_name"
+                                           value="{{ request.POST.full_name }}" minlength="2" maxlength="150" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="email" name="email"
+                                           value="{{ request.POST.email }}" maxlength="254" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="mobile" class="form-label">Mobile Number <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" id="mobile" name="mobile"
+                                           value="{{ request.POST.mobile }}" minlength="7" maxlength="20"
+                                           pattern="(?=.*[0-9])[0-9+(). -]{7,20}"
+                                           title="Use 7 to 20 digits or phone punctuation." required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="date_of_birth" class="form-label">Date of Birth <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="date_of_birth" name="date_of_birth"
+                                           value="{{ request.POST.date_of_birth }}" max="{{ today|date:'Y-m-d' }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="gender" name="gender" required>
+                                        <option value="">Select gender</option>
+                                        <option value="Male"{% if request.POST.gender == 'Male' %} selected{% endif %}>Male</option>
+                                        <option value="Female"{% if request.POST.gender == 'Female' %} selected{% endif %}>Female</option>
+                                        <option value="Other"{% if request.POST.gender == 'Other' %} selected{% endif %}>Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="course" class="form-label">Course <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="course" name="course" required>
+                                        <option value="">Select a course</option>
+                                        {% for course in courses %}
+                                        <option value="{{ course.courseid }}"{% if selected_course == course.courseid|stringformat:'s' %} selected{% endif %}>
+                                            {{ course.course_name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label for="address" class="form-label">Address <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="address" name="address" rows="3"
+                                              maxlength="500" required>{{ request.POST.address }}</textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label for="education" class="form-label">Highest Qualification</label>
+                                    <input type="text" class="form-control" id="education" name="education"
+                                           value="{{ request.POST.education }}" maxlength="150">
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-3 mt-4">
+                                <button type="submit" class="btn btn-primary px-5">Submit Application</button>
+                                <button type="reset" class="btn btn-outline-secondary px-4">Clear</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

@@ -18,66 +18,7 @@
 
 {% block menu %}
 
-<!-- Navigation Menu -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow sticky-top">
-
-    <div class="container">
-
-        <a class="navbar-brand fw-bold fs-3" href="{% url 'home' %}">
-            Online<span class="text-warning">Course Booking</span>
-        </a>
-
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#menu">
-
-            <span class="navbar-toggler-icon"></span>
-
-        </button>
-
-        <div class="collapse navbar-collapse" id="menu">
-
-            <ul class="navbar-nav ms-auto align-items-lg-center">
-
-                <li class="nav-item">
-                    <a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}"
-                       href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Home</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link{% if request.resolver_match.url_name == 'course_list' %} active{% endif %}"
-                       href="{% url 'course_list' %}"{% if request.resolver_match.url_name == 'course_list' %} aria-current="page"{% endif %}>Courses</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link{% if request.resolver_match.url_name == 'about' %} active{% endif %}"
-                       href="{% url 'about' %}"{% if request.resolver_match.url_name == 'about' %} aria-current="page"{% endif %}>About Us</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link{% if request.resolver_match.url_name == 'contact' %} active{% endif %}"
-                       href="{% url 'contact' %}"{% if request.resolver_match.url_name == 'contact' %} aria-current="page"{% endif %}>Contact</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'register' %}">Register</a>
-                </li>
-
-                <li class="nav-item mt-2 mt-lg-0">
-                    <a class="btn btn-warning ms-lg-3 px-4"
-                       href="{% url 'login' %}">
-                        Login
-                    </a>
-                </li>
-
-            </ul>
-
-        </div>
-
-    </div>
-
-</nav>
+{% include 'public_nav.html' %}
 
 
 <!-- heading Section -->

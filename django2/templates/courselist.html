@@ -1,58 +1,11 @@
 {% extends 'masterpage.html' %}
 
 {% block menu %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold fs-3" href="{% url 'home' %}">
-            Online<span class="text-warning">Course Booking</span>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-                aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="menu">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'home' %}">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'course_list' %}">Courses</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'about' %}">About Us</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'contact' %}">Contact</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'register' %}">Register</a>
-                </li>
-                <li class="nav-item mt-2 mt-lg-0">
-                    <a class="btn btn-warning ms-lg-3 px-4" href="{% url 'login' %}">Login</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+{% include 'public_nav.html' %}
 {% endblock %}
 
 {% block content %}
 <main>
-    <section class="bg-primary text-white py-5">
-        <div class="container">
-            <p class="text-warning fw-bold text-uppercase mb-2">Learn something new</p>
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
-                <div>
-                    <h1 class="display-5 fw-bold mb-2">Explore our courses</h1>
-                    <p class="lead mb-0">Find a course to build practical skills and move your goals forward.</p>
-                </div>
-                <span class="badge rounded-pill bg-warning text-dark fs-6 px-3 py-2">
-                    {{ courses|length }} course{{ courses|length|pluralize }}
-                </span>
-            </div>
-        </div>
-    </section>
-
     <section class="container py-5">
         <div class="row g-4">
             {% for course in courses %}
@@ -75,6 +28,8 @@
                             <span><strong>Duration:</strong> {{ course.duration }}</span>
                             <span><strong>Fee:</strong> {{ course.fees|floatformat:2 }}</span>
                         </div>
+                        <a href="{% url 'admission' %}?course={{ course.courseid }}"
+                           class="btn btn-primary mt-3">Apply for Admission</a>
                     </div>
                 </article>
             </div>

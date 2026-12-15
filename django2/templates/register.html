@@ -1,5 +1,7 @@
 {% extends 'masterpage.html' %}
-{% load static %}
+{% block menu %}
+{% include 'public_nav.html' %}
+{% endblock %}
 {% block content %}
 <section class="container py-5" id="registration">
 
@@ -10,42 +12,46 @@
             <div class="card shadow p-4">
 
                 <h2 class="text-center section-title">Create Your Profile</h2>
-
                 {% if messages %}
                     {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}"
+                             role="alert" aria-live="polite">{{ message }}</div>
                     {% endfor %}
                 {% endif %}
 
-                <form method="post" action="{% url 'register' %}">
+                <form method="post" action="{% url 'register' %}" novalidate>
                     {% csrf_token %}
                     <div class="mb-3">
                         <label for="name" class="form-label">Name</label>
                         <input id="name" name="name" type="text" class="form-control"
-                               placeholder="Enter your name" maxlength="150" required>
+                               placeholder="Enter your name" minlength="2" maxlength="150"
+                               value="{{ request.POST.name }}">
                     </div>
                     <div class="mb-3">
                         <label for="mobile" class="form-label">Mobile Number</label>
                         <input id="mobile" name="mobile" type="tel" class="form-control"
-                               placeholder="Enter mobile number" maxlength="20" required>
+                               placeholder="Enter mobile number" minlength="7" maxlength="20"
+                               pattern="(?=.*[0-9])[0-9+(). -]{7,20}"
+                               title="Use 7 to 20 digits or phone punctuation."
+                               value="{{ request.POST.mobile }}">
                     </div>
                     <div class="mb-3">
                         <label for="email" class="form-label">Email Address</label>
                         <input id="email" name="email" type="email" class="form-control"
-                               maxlength="150"
-                               placeholder="Enter email" required>
+                               maxlength="254"
+                               placeholder="Enter email" value="{{ request.POST.email }}">
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Password</label>
                         <input id="password" name="password" type="password" class="form-control"
-                               autocomplete="new-password" required>
+                               autocomplete="new-password">
                     </div>
 
                     <div class="mb-3">
                         <label for="role" class="form-label">Role</label>
-                        <select id="role" name="role" class="form-select" required>
-                            <option value="student" selected>Student</option>
-                            <option value="admin">Admin</option>
+                        <select id="role" name="role" class="form-select">
+                            <option value="student"{% if request.POST.role != 'admin' %} selected{% endif %}>Student</option>
+                            <option value="admin"{% if request.POST.role == 'admin' %} selected{% endif %}>Admin</option>
                         </select>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Create Profile</button>

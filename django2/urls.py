@@ -33,6 +33,8 @@ urlpatterns = [
     path('course/', views.course, name='course'),
     path('addbatch/', views.add_batch, name='add_batch'),
     path('courses/', views.courselist, name='course_list'),
+    path('admission/', views.admission, name='admission'),
+    path('updateprofile/', views.updateprofile, name='updateprofile'),
     path('studentlist/', views.studentlist, name='student_list')
 ]
 

@@ -1,16 +1,24 @@
+from datetime import date
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.core.validators import validate_email
+from django.core.validators import RegexValidator, validate_email
 from django.db import transaction
 from django.shortcuts import redirect, render
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_http_methods
-from django.core.files.storage import FileSystemStorage
 
 
 from .models import CourseUserProfile, batch, mstcourse
+
+validate_mobile = RegexValidator(
+    regex=r"^(?=.*\d)[0-9+\s().-]{7,20}$",
+    message="Enter a valid phone number using 7 to 20 digits or phone punctuation.",
+)
+
 
 def home(request):
     return render(request,"masterpage.html")
@@ -31,14 +39,15 @@ def register(request):
         else:
             try:
                 validate_email(email)
+                validate_mobile(mobile)
             except ValidationError as error:
                 for message in error.messages:
                     messages.error(request, message)
             else:
                 if get_user_model().objects.filter(email__iexact=email).exists():
                     messages.error(request, "An account with this email already exists.")
-                elif len(name) > 150 or len(mobile) > 20:
-                    messages.error(request, "Please check the name and mobile number lengths.")
+                elif len(name) < 2 or len(name) > 150 or len(email) > 254 or len(mobile) > 20:
+                    messages.error(request, "Please check the name, email and mobile number lengths.")
                 else:
                     User = get_user_model()
                     user = User(username=email, email=email, first_name=name)
@@ -221,3 +230,161 @@ def admin_courselist(request):
 
     courses = mstcourse.objects.order_by("courseid")
     return render(request, "admincourselist.html", {"courses": courses})
+
+
+@require_http_methods(["GET", "POST"])
+def admission(request):
+    courses = mstcourse.objects.order_by("course_name")
+
+    if request.method == "POST":
+        full_name = request.POST.get("full_name", "").strip()
+        email = request.POST.get("email", "").strip()
+        mobile = request.POST.get("mobile", "").strip()
+        date_input = request.POST.get("date_of_birth", "").strip()
+        try:
+            date_of_birth = parse_date(date_input)
+        except ValueError:
+            date_of_birth = None
+        gender = request.POST.get("gender", "").strip()
+        course_id = request.POST.get("course", "").strip()
+        address = request.POST.get("address", "").strip()
+        education = request.POST.get("education", "").strip()
+        required_fields = (
+            full_name,
+            email,
+            mobile,
+            date_input,
+            gender,
+            course_id,
+            address,
+        )
+        errors = []
+
+        if not all(required_fields):
+            errors.append("Please complete all required fields.")
+        if len(full_name) < 2 or len(full_name) > 150 or len(email) > 254 or len(mobile) > 20:
+            errors.append("Please check the name, email and mobile number lengths.")
+        if len(address) > 500 or len(education) > 150:
+            errors.append("Please check the address and qualification lengths.")
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            errors.append("Please enter a valid email address.")
+        try:
+            validate_mobile(mobile)
+        except ValidationError as error:
+            errors.extend(error.messages)
+
+        if not date_of_birth:
+            errors.append("Please enter a valid date of birth.")
+        elif date_of_birth > date.today():
+            errors.append("Date of birth cannot be in the future.")
+
+        if gender not in ("Male", "Female", "Other"):
+            errors.append("Please select a valid gender.")
+
+        try:
+            selected_course_id = int(course_id)
+        except (TypeError, ValueError):
+            errors.append("Please select a valid course.")
+        else:
+            if not mstcourse.objects.filter(courseid=selected_course_id).exists():
+                errors.append("Please select a valid course.")
+
+        if errors:
+            for error in errors:
+                messages.error(request, error)
+        else:
+            messages.success(
+                request,
+                "Your admission application has been submitted successfully.",
+            )
+            return redirect("admission")
+
+    return render(
+        request,
+        "admission.html",
+        {
+            "courses": courses,
+            "selected_course": request.POST.get("course") or request.GET.get("course"),
+            "today": date.today(),
+        },
+    )
+
+
+@login_required(login_url="login")
+@require_http_methods(["GET", "POST"])
+def updateprofile(request):
+    profile = CourseUserProfile.objects.filter(user=request.user).first()
+
+    if profile is None:
+        profile = CourseUserProfile(
+            user=request.user,
+            name=request.user.get_full_name() or request.user.first_name,
+            email=request.user.email,
+            mobile="",
+            role=CourseUserProfile.Role.STUDENT,
+        )
+
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
+        mobile = request.POST.get("mobile", "").strip()
+        new_password = request.POST.get("new_password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+
+        if not all((name, mobile)):
+            messages.error(request, "Please complete name and mobile number.")
+        elif len(name) < 2 or len(name) > 150 or len(mobile) > 20:
+            messages.error(request, "Please check the name and mobile number lengths.")
+        else:
+            try:
+                validate_mobile(mobile)
+            except ValidationError as error:
+                for message in error.messages:
+                    messages.error(request, message)
+            else:
+                if new_password != confirm_password:
+                    messages.error(request, "New password and confirmation do not match.")
+                else:
+                    password_errors = []
+                    if new_password:
+                        try:
+                            validate_password(new_password, request.user)
+                        except ValidationError as error:
+                            password_errors.extend(error.messages)
+
+                    if password_errors:
+                        for message in password_errors:
+                            messages.error(request, message)
+                    else:
+                        with transaction.atomic():
+                            profile.name = name
+                            profile.mobile = mobile
+                            profile.save()
+
+                            request.user.first_name = name
+                            if new_password:
+                                request.user.set_password(new_password)
+                            request.user.save(
+                                update_fields=["first_name", "password"]
+                                if new_password
+                                else ["first_name"]
+                            )
+
+                        if new_password:
+                            login(request, request.user)
+                        messages.success(request, "Your profile has been updated successfully.")
+                        return redirect("updateprofile")
+
+    return render(
+        request,
+        "updateprofile.html",
+        {"profile": profile},
+    )
+
+
+
+def courselist(request):
+    courses = mstcourse.objects.order_by("course_name")
+    return render(request, "courselist.html", {"courses": courses})
