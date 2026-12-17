@@ -3,11 +3,45 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.http import HttpResponse
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from .models import CourseUserProfile, batch, mstcourse
+from .views import sessiocheck_middleware
+
+
+class SessionCheckMiddlewareTests(TestCase):
+    def setUp(self):
+        self.factory = RequestFactory()
+        self.middleware = sessiocheck_middleware(lambda request: HttpResponse("ok"))
+
+    def test_anonymous_user_can_access_public_paths(self):
+        request = self.factory.get("/")
+        request.user = AnonymousUser()
+
+        response = self.middleware(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_anonymous_user_is_redirected_from_protected_paths(self):
+        request = self.factory.get("/course/")
+        request.user = AnonymousUser()
+
+        response = self.middleware(request)
+
+        self.assertRedirects(response, reverse("login"))
+
+    def test_anonymous_user_cannot_access_admission(self):
+        response = self.client.get(reverse("admission"))
+
+        self.assertRedirects(response, reverse("login"))
+
+        response = self.client.post(reverse("admission"), {"full_name": "Guest"})
+
+        self.assertRedirects(response, reverse("login"))
 
 
 class AccountViewTests(TestCase):
@@ -19,7 +53,6 @@ class AccountViewTests(TestCase):
             "about",
             "contact",
             "course_list",
-            "admission",
         ):
             with self.subTest(page=route_name):
                 response = self.client.get(reverse(route_name))
@@ -277,6 +310,33 @@ class CourseManagementViewTests(TestCase):
         self.assertEqual(str(course.fees), "99.50")
         self.assertTrue(course.courseimage.storage.exists(course.courseimage.name))
 
+    def test_admin_cannot_add_duplicate_course_name(self):
+        mstcourse.objects.create(
+            course_name="Python Basics",
+            duration="8 weeks",
+            fees="99.50",
+            courseimage="",
+            course_description="An introduction to Python.",
+        )
+
+        response = self.client.post(
+            reverse("course"),
+            {
+                "course_name": "python basics",
+                "duration": "10 weeks",
+                "course_fee": "120.00",
+                "course_description": "A duplicate course.",
+                "course_image": self.create_course_image(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "A course with this name already exists.")
+        self.assertEqual(
+            mstcourse.objects.filter(course_name__iexact="Python Basics").count(),
+            1,
+        )
+
     def test_admin_can_add_batch_for_course(self):
         course = mstcourse.objects.create(
             course_name="Python Basics",
@@ -459,6 +519,12 @@ class CourseCatalogViewTests(TestCase):
 
 class AdmissionViewTests(TestCase):
     def setUp(self):
+        user = get_user_model().objects.create_user(
+            username="admission-student@example.com",
+            email="admission-student@example.com",
+            password="CoursedbTest!2026",
+        )
+        self.client.force_login(user)
         self.course = mstcourse.objects.create(
             course_name="Python Basics",
             duration="8 weeks",

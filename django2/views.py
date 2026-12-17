@@ -19,6 +19,29 @@ validate_mobile = RegexValidator(
     message="Enter a valid phone number using 7 to 20 digits or phone punctuation.",
 )
 
+PUBLIC_PATHS = {
+    "/",
+    "/register/",
+    "/login/",
+    "/about/",
+    "/contact/",
+    "/courses/",
+    "/logout/",
+}
+
+
+def sessiocheck_middleware(get_response):
+    def middleware(request):
+        path = request.path_info
+        is_exempt_path = path in PUBLIC_PATHS or path.startswith(
+            ("/admin/", "/media/", "/static/")
+        )
+        if not is_exempt_path and not request.user.is_authenticated:
+            return redirect("login")
+        return get_response(request)
+
+    return middleware
+
 
 def home(request):
     return render(request,"masterpage.html")
@@ -149,9 +172,14 @@ def course(request):
                 for message in field_errors:
                     messages.error(request, message)
         else:
-            new_course.save()
-            messages.success(request, "Course added successfully.")
-            return redirect("course")
+            if mstcourse.objects.filter(
+                course_name__iexact=new_course.course_name
+            ).exists():
+                messages.error(request, "A course with this name already exists.")
+            else:
+                new_course.save()
+                messages.success(request, "Course added successfully.")
+                return redirect("course")
 
     return render(request, "course.html")
 
